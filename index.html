@@ -78,7 +78,7 @@
 
 <div class="box">
   <p><strong>OR binds tighter than AND by default.</strong> <code>apple banana | orange</code> means apple AND (banana OR orange), not (apple AND banana) OR orange.</p>
-  <p>To get the other meaning, group with <code>&lt; &gt;</code>: <code>&lt;apple banana&gt; | orange</code>. (The precedence rule is stated in the online docs; the 1.4 help text does not mention it.)</p>
+  <p>To get the other meaning, group with <code>&lt; &gt;</code>: <code>&lt;apple banana&gt; | orange</code>. (The 1.4 help text does not mention this rule; it is stated in the online docs and was confirmed on 1.4.1.1032.)</p>
 </div>
 <div class="box">
   <p><strong>Wildcards match the whole filename.</strong> <code>foo*</code> means "starts with foo", <code>*foo</code> means "ends with foo", <code>*foo*</code> means "contains foo". A bare <code>foo</code> with no wildcard is a substring match. <code>*</code> and <code>?</code> never match a <code>\</code>.</p>
@@ -146,11 +146,11 @@
 
 <div class="group" id="basics-paths">
 <h3>Paths and drives</h3>
-<p class="lead">From the online docs; the 1.4 help text does not cover path syntax but it is long-standing behaviour. See <a href="#not14">Not in the 1.4 help</a> for the caveat.</p>
+<p class="lead">Taken from the online docs because the 1.4 help text does not cover path syntax. Tested on 1.4.1.1032 and works as listed below.</p>
 <div class="row"><span class="codes"><code>d:</code></span><div class="d">only the D: drive</div></div>
 <div class="row"><span class="codes"><code>c:|e:</code></span><div class="d">C: or E: drive</div></div>
 <div class="row"><span class="codes"><code>!e:</code></span><div class="d">hide the E: drive</div></div>
-<div class="row"><span class="codes"><code>C:\windows\media\</code></span><div class="d">inside that folder (trailing \ means the folder itself)</div></div>
+<div class="row"><span class="codes"><code>C:\windows\media\</code></span><div class="d">everything inside that folder, including subfolders</div></div>
 <div class="row"><span class="codes"><code>"c:\program files\"</code></span><div class="d">quote paths with spaces</div></div>
 <div class="row"><span class="codes"><code>\downloads</code></span><div class="d">a term with a \ is matched against the full path: items in any Downloads folder</div></div>
 <div class="row"><span class="codes"><code>\downloads|\documents invoice *.pdf</code></span><div class="d">PDFs with invoice in the name, in Downloads or Documents</div></div>
@@ -223,14 +223,14 @@
 
 <div class="group" id="macros-entities">
 <h3>Character escapes (1.4 help)</h3>
-<p class="lead">The 1.4 help lists these without a leading ampersand: <code>quot:</code>. The online docs write them with one: <code>&amp;quot:</code>. The help text may have dropped the <code>&amp;</code>, which I could not confirm. Try the <code>&amp;</code> form first, then the plain form. Both end in a colon.</p>
-<div class="row"><span class="codes"><code>quot:</code><code>&amp;quot:</code></span><div class="d">literal double quote "</div></div>
-<div class="row"><span class="codes"><code>apos:</code><code>&amp;apos:</code></span><div class="d">literal apostrophe '</div></div>
-<div class="row"><span class="codes"><code>amp:</code><code>&amp;amp:</code></span><div class="d">literal ampersand &amp;</div></div>
-<div class="row"><span class="codes"><code>lt:</code><code>&amp;lt:</code></span><div class="d">literal less-than &lt;</div></div>
-<div class="row"><span class="codes"><code>gt:</code><code>&amp;gt:</code></span><div class="d">literal greater-than &gt;</div></div>
-<div class="row"><span class="codes"><code>#65:</code><code>&amp;#65:</code></span><div class="d">Unicode character by decimal code (<code>#&lt;n&gt;:</code>)</div></div>
-<div class="row"><span class="codes"><code>#x41:</code><code>&amp;#x41:</code></span><div class="d">Unicode character by hex code (<code>#x&lt;n&gt;:</code>)</div></div>
+<p class="lead">In 1.4 these are written <strong>without</strong> a leading ampersand and end in a colon. Tested on 1.4.1.1032: <code>quot:</code>, <code>apos:</code>, <code>amp:</code>, <code>#97:</code> and <code>#x61:</code> work; the <code>&amp;</code> forms from the online (1.5) docs (<code>&amp;quot:</code> etc.) match nothing. Each one stands for a literal character inside a search term; it does not open or close a quoted phrase.</p>
+<div class="row"><span class="codes"><code>quot:</code></span><div class="d">literal double quote "</div></div>
+<div class="row"><span class="codes"><code>apos:</code></span><div class="d">literal apostrophe '</div></div>
+<div class="row"><span class="codes"><code>amp:</code></span><div class="d">literal ampersand &amp;</div></div>
+<div class="row"><span class="codes"><code>lt:</code></span><div class="d">literal less-than &lt;</div></div>
+<div class="row"><span class="codes"><code>gt:</code></span><div class="d">literal greater-than &gt;</div></div>
+<div class="row"><span class="codes"><code>#97:</code></span><div class="d">Unicode character by decimal code (<code>#&lt;n&gt;:</code>), e.g. <code>zq1#97:pple</code> matches <code>zq1apple</code></div></div>
+<div class="row"><span class="codes"><code>#x61:</code></span><div class="d">Unicode character by hex code (<code>#x&lt;n&gt;:</code>)</div></div>
 <div class="box flag">
   <p><strong>Not confirmed for 1.4:</strong> <code>&amp;vert:</code> (literal |), <code>&amp;excl:</code> (literal !) and <code>&amp;sp:</code> (literal space) appear only in the online 1.5 docs, not in the 1.4 help.</p>
 </div>
@@ -395,7 +395,7 @@
 <div class="row"><span class="codes"><code>dm:december</code><code>dm:dec</code></span><div class="d">month names, long and short</div></div>
 <div class="row"><span class="codes"><code>dm:unknown</code></span><div class="d">date not known</div></div>
 <div class="box">
-  <p>The sample values (<code>thisweek</code>, <code>last7days</code> and so on) are built from the patterns in the 1.4 help. The online docs also use <code>dm:7days</code>, which the 1.4 help does not list, so I used the <code>last7days</code> form.</p>
+  <p>Tested on 1.4.1.1032: <code>today</code>, <code>thisweek</code>, <code>thismonth</code>, <code>thisyear</code>, <code>last7days</code>, <code>last2weeks</code>, <code>past3months</code>, <code>last24hours</code>, weekday and month names, and ISO/compact dates all work. The online docs also use <code>dm:7days</code>, which does <strong>not</strong> work on 1.4; use <code>last7days</code>. Give the unit in the plural: <code>last1days</code> works, <code>last1day</code> and <code>last7d</code> match nothing. Locale-ordered dates only worked in the order of the Windows short-date format (<code>yyyy-MM-dd</code> on the test machine: <code>2026/11/29</code> worked, <code>11/29/2026</code> did not), so prefer ISO.</p>
 </div>
 </div>
 </section>
@@ -478,10 +478,7 @@
   <p><strong>Functions:</strong> <code>length:</code>, <code>sort:</code>, <code>ancestor:</code>, <code>distinct:</code>, <code>dupe:size;sha256</code>, <code>md5:</code>, <code>sha1:</code>, <code>sha256:</code>, <code>crc32:</code>, <code>file-signature:</code>, <code>exists:</code>, <code>sibling:</code>, <code>descendant:</code>, <code>full-path-length:</code>, <code>date-taken:</code>, <code>camera-maker:</code> and most other photo, video and document properties.</p>
 </div>
 <div class="box flag">
-  <p><strong>Path syntax (online docs only):</strong> drive filters like <code>d:</code> and <code>c:|e:</code>, trailing-backslash folders and <code>\downloads</code>-style path terms are described only in the online docs. They are long-standing, but are not in the 1.4 help text, so I could not confirm them against it.</p>
-</div>
-<div class="box flag">
-  <p><strong>Precedence and whole-filename wildcards:</strong> the "OR before AND" rule and "wildcards match the whole filename" come from the online docs, not the 1.4 help text.</p>
+  <p><strong>Path syntax, precedence and whole-filename wildcards:</strong> drive filters like <code>d:</code> and <code>c:|e:</code>, trailing-backslash folders, <code>\downloads</code>-style path terms, the "OR before AND" rule and "wildcards match the whole filename" are described only in the online docs, not the 1.4 help text. All of them were tested and behave as described on Everything 1.4.1.1032.</p>
 </div>
 </section>
 

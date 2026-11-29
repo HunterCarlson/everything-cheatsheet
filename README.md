@@ -43,9 +43,8 @@ Those online pages describe Everything **1.5** (an alpha series) and say "Requir
 
 Not verified:
 
-- whether the 1.4 escapes `quot:` / `apos:` / `amp:` need a leading `&` (the help prints them without one; the online docs write `&quot:`)
-- drive and path syntax, the OR-before-AND rule and whole-filename wildcard matching come from the online docs, not the 1.4 help text
-- sample date values such as `last7days` are built from the patterns in the 1.4 help
+- drive and path syntax, whole-filename wildcard matching and the OR-before-AND rule come from the online docs, not the 1.4 help text; all were tested and confirmed on 1.4.1.1032
+- the online `dm:7days` form does not work on 1.4; use `dm:last7days`
 
 If you spot an error, the official docs win.
 
