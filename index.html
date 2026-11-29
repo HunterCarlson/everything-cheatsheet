@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Everything 1.4 search syntax cheat sheet</title>
+<meta name="description" content="A searchable, task-organised cheat sheet for voidtools Everything 1.4 (stable) search syntax: operators, modifiers, functions, date and size syntax, and copy-paste recipes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <button id="menu-btn" type="button" aria-label="Toggle section menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <span class="brand">Everything <small>1.4 search syntax</small></span>
+  <div class="search-wrap">
+    <input id="q" type="search" placeholder="Filter… try  dm:  size:  content  dupe   ( / to focus )" autocomplete="off" spellcheck="false" aria-label="Filter the cheat sheet" aria-controls="sug" aria-autocomplete="list">
+    <ul id="sug" role="listbox" hidden></ul>
+  </div>
+  <span id="count" aria-live="polite"></span>
+</header>
+
+<nav id="side" aria-label="Sections">
+  <ul>
+    <li><a href="#gotchas">Gotchas</a></li>
+    <li><a href="#basics">1. Basics</a>
+      <ul>
+        <li><a href="#basics-operators">Operators</a></li>
+        <li><a href="#basics-wildcards">Wildcards</a></li>
+        <li><a href="#basics-phrases">Exact phrases</a></li>
+        <li><a href="#basics-grouping">Grouping</a></li>
+        <li><a href="#basics-paths">Paths and drives</a></li>
+      </ul>
+    </li>
+    <li><a href="#modifiers">2. Modifiers</a></li>
+    <li><a href="#macros">3. Macros and escapes</a>
+      <ul>
+        <li><a href="#macros-macros">Macros</a></li>
+        <li><a href="#macros-entities">Character escapes</a></li>
+      </ul>
+    </li>
+    <li><a href="#functions">4. Functions by task</a>
+      <ul>
+        <li><a href="#fn-location">Location and names</a></li>
+        <li><a href="#fn-sizedate">Size and dates</a></li>
+        <li><a href="#fn-content">Inside files</a></li>
+        <li><a href="#fn-images">Images</a></li>
+        <li><a href="#fn-music">Music tags</a></li>
+        <li><a href="#fn-folders">Folders</a></li>
+        <li><a href="#fn-dupes">Duplicates</a></li>
+        <li><a href="#fn-attrs">Attributes</a></li>
+        <li><a href="#fn-other">Run history, limits</a></li>
+      </ul>
+    </li>
+    <li><a href="#compare">5. Comparisons, sizes, dates</a>
+      <ul>
+        <li><a href="#cmp-ops">Comparison syntax</a></li>
+        <li><a href="#cmp-size">Sizes</a></li>
+        <li><a href="#cmp-date">Dates</a></li>
+      </ul>
+    </li>
+    <li><a href="#recipes">6. Recipes</a></li>
+    <li><a href="#not14">Not in the 1.4 help</a></li>
+    <li><a href="#sources">7. Sources</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<h1>Everything 1.4 search syntax cheat sheet</h1>
+<p class="lead">For the stable Everything 1.4 series. Click any snippet to copy it. Type in the search bar to filter; every word you type must appear in a row. Built from the 1.4 built-in help and the official docs (see <a href="#sources">Sources</a>).</p>
+
+<div id="empty" hidden>Nothing matches. Try fewer words, or part of a function name such as <code>date</code> or <code>size</code>.</div>
+
+<!-- =============================================================== -->
+<section id="gotchas">
+<h2>Gotchas (read first)</h2>
+
+<div class="box">
+  <p><strong>OR binds tighter than AND by default.</strong> <code>apple banana | orange</code> means apple AND (banana OR orange), not (apple AND banana) OR orange.</p>
+  <p>To get the other meaning, group with <code>&lt; &gt;</code>: <code>&lt;apple banana&gt; | orange</code>. (The precedence rule is stated in the online docs; the 1.4 help text does not mention it.)</p>
+</div>
+<div class="box">
+  <p><strong>Wildcards match the whole filename.</strong> <code>foo*</code> means "starts with foo", <code>*foo</code> means "ends with foo", <code>*foo*</code> means "contains foo". A bare <code>foo</code> with no wildcard is a substring match. <code>*</code> and <code>?</code> never match a <code>\</code>.</p>
+</div>
+<div class="box">
+  <p><strong><code>content:</code> is not indexed and is slow.</strong> Everything has to open each file. Always narrow first with an extension, a folder or a date: <code>ext:cpp;h;cs dm:thisyear content:TODO</code>.</p>
+</div>
+<div class="box">
+  <p><strong>Global regex breaks everything else.</strong> If Regular Expressions is switched on in the Search menu, operators, wildcards, macros, modifiers and functions stop working. Leave it off and use the <code>regex:</code> modifier on just the term that needs it: <code>*.jpg regex:^IMG_\d+</code>.</p>
+</div>
+<div class="box">
+  <p><strong><code>pic:</code> (1.4) vs <code>image:</code> (newer docs).</strong> The 1.4 built-in help lists <code>pic:</code>. The online docs, which describe Everything 1.5, call it <code>image:</code>. On 1.4, use <code>pic:</code>.</p>
+</div>
+<div class="box">
+  <p><strong>Spaces in paths need quotes.</strong> <code>c:\program files\</code> is read as two terms. Write <code>"c:\program files\"</code>.</p>
+</div>
+<div class="box">
+  <p><strong>Online docs are for 1.5.</strong> The voidtools pages for syntax, functions and modifiers say "Requires Everything 1.5". Things like <code>sha256:</code>, <code>ancestor:</code>, <code>length:</code> and <code>sort:</code> are in those docs but not in the 1.4 help, so this sheet leaves them out. See <a href="#not14">Not in the 1.4 help</a>.</p>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="basics">
+<h2>1. Basics</h2>
+<p class="lead">A search is one or more terms joined by operators. A term can be a filename text, a modifier, or a function.</p>
+
+<div class="group" id="basics-operators">
+<h3>Operators</h3>
+<div class="row"><span class="codes"><code>abc 123</code></span><div class="d">AND: names containing both abc and 123 (a space is AND)</div></div>
+<div class="row"><span class="codes"><code>abc|123</code><code>abc | 123</code></span><div class="d">OR</div></div>
+<div class="row"><span class="codes"><code>!abc</code></span><div class="d">NOT: exclude names containing abc</div></div>
+<div class="row"><span class="codes"><code>&lt; &gt;</code></span><div class="d">grouping (see below)</div></div>
+<div class="row"><span class="codes"><code>" "</code></span><div class="d">search for an exact phrase</div></div>
+<div class="row"><span class="codes"><code>*.jpg | *.png</code></span><div class="d">jpg or png files</div></div>
+<div class="row"><span class="codes"><code>\documents !draft *.docx</code></span><div class="d">Word files in a Documents folder without "draft" in the name</div></div>
+<div class="row"><span class="codes"><code>audio:|video:</code></span><div class="d">OR works between macros too</div></div>
+</div>
+
+<div class="group" id="basics-wildcards">
+<h3>Wildcards</h3>
+<div class="row"><span class="codes"><code>*</code></span><div class="d">matches zero or more characters</div></div>
+<div class="row"><span class="codes"><code>?</code></span><div class="d">matches exactly one character</div></div>
+<div class="row"><span class="codes"><code>*.mp3</code></span><div class="d">all mp3 files</div></div>
+<div class="row"><span class="codes"><code>foo*</code></span><div class="d">names starting with foo (whole filename is matched)</div></div>
+<div class="row"><span class="codes"><code>*foo*</code></span><div class="d">names containing foo</div></div>
+<div class="row"><span class="codes"><code>img_????.jpg</code></span><div class="d">img_ plus exactly four characters, then .jpg <em>(derived from the ? rule)</em></div></div>
+<div class="row"><span class="codes"><code>wildcards:</code></span><div class="d">modifier that enables wildcards for a term (see <a href="#modifiers">Modifiers</a>)</div></div>
+</div>
+
+<div class="group" id="basics-phrases">
+<h3>Exact phrases</h3>
+<div class="row"><span class="codes"><code>"C:\Program Files"</code></span><div class="d">quotes keep the space in the text</div></div>
+<div class="row"><span class="codes"><code>"apple banana"</code></span><div class="d">names containing "apple banana" with the space, instead of apple AND banana</div></div>
+<div class="row"><span class="codes"><code>wfn:hosts</code><code>wholefilename:hosts</code></span><div class="d">the whole filename must be exactly hosts</div></div>
+<div class="row"><span class="codes"><code>ww:foo</code><code>wholeword:foo</code></span><div class="d">foo as a complete word, not inside another word</div></div>
+</div>
+
+<div class="group" id="basics-grouping">
+<h3>Grouping</h3>
+<div class="row"><span class="codes"><code>&lt;apple banana&gt; | orange</code></span><div class="d">(apple AND banana) OR orange</div></div>
+<div class="row"><span class="codes"><code>apple &lt;banana | orange&gt;</code></span><div class="d">apple AND (banana OR orange)</div></div>
+<div class="row"><span class="codes"><code>!&lt;abc 123&gt;</code></span><div class="d">NOT (abc AND 123)</div></div>
+<div class="row"><span class="codes"><code>*.txt content:&lt;abc 123&gt;</code></span><div class="d">function on a group: text files containing abc and 123 (official example)</div></div>
+</div>
+
+<div class="group" id="basics-paths">
+<h3>Paths and drives</h3>
+<p class="lead">From the online docs; the 1.4 help text does not cover path syntax but it is long-standing behaviour. See <a href="#not14">Not in the 1.4 help</a> for the caveat.</p>
+<div class="row"><span class="codes"><code>d:</code></span><div class="d">only the D: drive</div></div>
+<div class="row"><span class="codes"><code>c:|e:</code></span><div class="d">C: or E: drive</div></div>
+<div class="row"><span class="codes"><code>!e:</code></span><div class="d">hide the E: drive</div></div>
+<div class="row"><span class="codes"><code>C:\windows\media\</code></span><div class="d">inside that folder (trailing \ means the folder itself)</div></div>
+<div class="row"><span class="codes"><code>"c:\program files\"</code></span><div class="d">quote paths with spaces</div></div>
+<div class="row"><span class="codes"><code>\downloads</code></span><div class="d">a term with a \ is matched against the full path: items in any Downloads folder</div></div>
+<div class="row"><span class="codes"><code>\downloads|\documents invoice *.pdf</code></span><div class="d">PDFs with invoice in the name, in Downloads or Documents</div></div>
+<div class="row"><span class="codes"><code>!\appdata</code></span><div class="d">exclude anything under an AppData folder</div></div>
+<div class="row"><span class="codes"><code>path:system32 hosts</code></span><div class="d">match "system32" against the full path and "hosts" as normal</div></div>
+<div class="row"><span class="codes"><code>infolder:c:\windows</code><code>parent:c:\windows</code></span><div class="d">items directly inside C:\Windows, excluding subfolders</div></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="modifiers">
+<h2>2. Modifiers</h2>
+<p class="lead">A modifier changes how one term is matched and overrides the Search menu for that term: <code>modifier:text</code>, or <code>modifier:function:text</code>. Disable a modifier by adding a <code>no</code> prefix.</p>
+
+<div class="group">
+<h3>Case and text</h3>
+<div class="row"><span class="codes"><code>case:README</code></span><div class="d">match case. Off again with <code>nocase:</code></div></div>
+<div class="row"><span class="codes"><code>diacritics:café</code></span><div class="d">match diacritical marks (accents)</div></div>
+<div class="row"><span class="codes"><code>ascii:</code></span><div class="d">enable fast ASCII case comparisons</div></div>
+<div class="row"><span class="codes"><code>utf8:</code></span><div class="d">disable fast ASCII case comparisons</div></div>
+</div>
+
+<div class="group">
+<h3>Where in the name</h3>
+<div class="row"><span class="codes"><code>wfn:hosts</code><code>wholefilename:hosts</code></span><div class="d">match the whole filename</div></div>
+<div class="row"><span class="codes"><code>ww:foo</code><code>wholeword:foo</code></span><div class="d">match whole words only</div></div>
+<div class="row"><span class="codes"><code>startwith:ever</code></span><div class="d">filenames starting with text</div></div>
+<div class="row"><span class="codes"><code>endwith:.log</code></span><div class="d">filenames, including the extension, ending with text</div></div>
+<div class="row"><span class="codes"><code>path:system32 hosts</code></span><div class="d">match against the path and the filename. Undo with <code>nopath:</code></div></div>
+</div>
+
+<div class="group">
+<h3>Files or folders</h3>
+<div class="row"><span class="codes"><code>file:</code></span><div class="d">files only, e.g. <code>file: .mp3</code></div></div>
+<div class="row"><span class="codes"><code>folder:</code></span><div class="d">folders only, e.g. <code>folder:music</code></div></div>
+</div>
+
+<div class="group">
+<h3>Search mode</h3>
+<div class="row"><span class="codes"><code>regex:^\d\d\d\d</code></span><div class="d">regular expression (PCRE) on this term. <code>^</code> and <code>$</code> match the start and end of the filename</div></div>
+<div class="row"><span class="codes"><code>*.jpg regex:^IMG_\d+</code></span><div class="d">jpg files starting with IMG_ and digits (official example)</div></div>
+<div class="row"><span class="codes"><code>regex:" - \d\d - "</code></span><div class="d">quote a regex that contains spaces (official example)</div></div>
+<div class="row"><span class="codes"><code>wildcards:</code></span><div class="d">enable wildcards for this term</div></div>
+</div>
+
+<div class="group">
+<h3>Using the "no" prefix</h3>
+<div class="row"><span class="codes"><code>nocase:abc</code><code>nopath:abc</code></span><div class="d">switch off a modifier that is turned on in the Search menu</div></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="macros">
+<h2>3. Macros and character escapes</h2>
+
+<div class="group" id="macros-macros">
+<h3>File-type macros</h3>
+<div class="row"><span class="codes"><code>audio:</code></span><div class="d">audio files</div></div>
+<div class="row"><span class="codes"><code>video:</code></span><div class="d">video files</div></div>
+<div class="row"><span class="codes"><code>pic:</code></span><div class="d">picture files. Newer docs call this <code>image:</code></div></div>
+<div class="row"><span class="codes"><code>doc:</code></span><div class="d">document files</div></div>
+<div class="row"><span class="codes"><code>exe:</code></span><div class="d">executable files</div></div>
+<div class="row"><span class="codes"><code>zip:</code></span><div class="d">compressed files</div></div>
+<div class="row"><span class="codes"><code>audio:|video:</code></span><div class="d">audio or video files</div></div>
+<div class="row"><span class="codes"><code>pic: size:large</code></span><div class="d">macros AND with other terms like normal</div></div>
+<div class="box">
+  <p><strong>Macros are filters.</strong> They stop working if global regex is on (see <a href="#gotchas">Gotchas</a>).</p>
+</div>
+</div>
+
+<div class="group" id="macros-entities">
+<h3>Character escapes (1.4 help)</h3>
+<p class="lead">The 1.4 help lists these without a leading ampersand: <code>quot:</code>. The online docs write them with one: <code>&amp;quot:</code>. The help text may have dropped the <code>&amp;</code>, which I could not confirm. Try the <code>&amp;</code> form first, then the plain form. Both end in a colon.</p>
+<div class="row"><span class="codes"><code>quot:</code><code>&amp;quot:</code></span><div class="d">literal double quote "</div></div>
+<div class="row"><span class="codes"><code>apos:</code><code>&amp;apos:</code></span><div class="d">literal apostrophe '</div></div>
+<div class="row"><span class="codes"><code>amp:</code><code>&amp;amp:</code></span><div class="d">literal ampersand &amp;</div></div>
+<div class="row"><span class="codes"><code>lt:</code><code>&amp;lt:</code></span><div class="d">literal less-than &lt;</div></div>
+<div class="row"><span class="codes"><code>gt:</code><code>&amp;gt:</code></span><div class="d">literal greater-than &gt;</div></div>
+<div class="row"><span class="codes"><code>#65:</code><code>&amp;#65:</code></span><div class="d">Unicode character by decimal code (<code>#&lt;n&gt;:</code>)</div></div>
+<div class="row"><span class="codes"><code>#x41:</code><code>&amp;#x41:</code></span><div class="d">Unicode character by hex code (<code>#x&lt;n&gt;:</code>)</div></div>
+<div class="box flag">
+  <p><strong>Not confirmed for 1.4:</strong> <code>&amp;vert:</code> (literal |), <code>&amp;excl:</code> (literal !) and <code>&amp;sp:</code> (literal space) appear only in the online 1.5 docs, not in the 1.4 help.</p>
+</div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="functions">
+<h2>4. Functions by task</h2>
+<p class="lead">A function searches a property: <code>function:value</code>. Everything here is in the 1.4 built-in help. Put a filename pattern first (<code>*.mp3 artist:Alice</code>) so Everything checks cheap things first.</p>
+
+<div class="group" id="fn-location">
+<h3>Location and names</h3>
+<div class="row"><span class="codes"><code>ext:mp3;flac</code></span><div class="d">files with a matching extension from a semicolon-delimited list</div></div>
+<div class="row"><span class="codes"><code>infolder:c:\windows</code></span><div class="d">items directly in that path, excluding subfolders</div></div>
+<div class="row"><span class="codes"><code>parent:c:\windows</code></span><div class="d">same as <code>infolder:</code></div></div>
+<div class="row"><span class="codes"><code>parents:2</code></span><div class="d">number of parent folders (folder depth). <code>parents:&gt;10</code></div></div>
+<div class="row"><span class="codes"><code>root:</code></span><div class="d">items with no parent folder</div></div>
+<div class="row"><span class="codes"><code>len:&gt;200</code></span><div class="d">filename length. <code>len:20..30</code></div></div>
+<div class="row"><span class="codes"><code>shell:downloads</code></span><div class="d">a known shell folder name, including its subfolders and files</div></div>
+<div class="row"><span class="codes"><code>type:application</code></span><div class="d">files and folders by registered file type</div></div>
+<div class="row"><span class="codes"><code>filelist:notepad.exe|explorer.exe</code></span><div class="d">a list of filenames separated by a pipe (|) in 1.4</div></div>
+<div class="row"><span class="codes"><code>filelistfilename:myfiles.efu</code></span><div class="d">items that belong to that file list</div></div>
+<div class="row"><span class="codes"><code>frn:5</code></span><div class="d">File Reference Number</div></div>
+<div class="row"><span class="codes"><code>fsi:0</code></span><div class="d">items in the zero-based internal file system index</div></div>
+</div>
+
+<div class="group" id="fn-sizedate">
+<h3>Size and dates</h3>
+<div class="row"><span class="codes"><code>size:&gt;100mb</code></span><div class="d">larger than 100 MB. Units kb, mb, gb</div></div>
+<div class="row"><span class="codes"><code>size:huge</code></span><div class="d">size constants: <code>tiny small medium large huge gigantic</code> (see <a href="#cmp-size">Sizes</a>)</div></div>
+<div class="row"><span class="codes"><code>dm:today</code><code>datemodified:today</code></span><div class="d">date modified</div></div>
+<div class="row"><span class="codes"><code>dc:yesterday</code><code>datecreated:yesterday</code></span><div class="d">date created</div></div>
+<div class="row"><span class="codes"><code>da:2026-07</code><code>dateaccessed:2026-07</code></span><div class="d">date accessed</div></div>
+<div class="row"><span class="codes"><code>dr:today</code><code>daterun:today</code></span><div class="d">date run (last opened from Everything)</div></div>
+<div class="row"><span class="codes"><code>rc:today</code><code>recentchange:today</code></span><div class="d">recently changed date</div></div>
+<div class="row"><span class="codes"><code>dm:2025-07-01..2026-06-30</code></span><div class="d">modified in a date range</div></div>
+<div class="row"><span class="codes"><code>dm:&gt;2022</code></span><div class="d">modified after 2022</div></div>
+</div>
+
+<div class="group" id="fn-content">
+<h3>Inside files (content)</h3>
+<div class="box">
+  <p><strong>Slow.</strong> Content search reads each file from disk. Narrow first with <code>ext:</code>, a folder or a date.</p>
+</div>
+<div class="row"><span class="codes"><code>*.txt content:abc</code></span><div class="d">text files containing abc</div></div>
+<div class="row"><span class="codes"><code>ext:cpp;h;cs dm:thisyear content:TODO</code></span><div class="d">source files touched this year that contain TODO (official example)</div></div>
+<div class="row"><span class="codes"><code>*.pdf \downloads content:invoice</code></span><div class="d">PDFs in Downloads containing "invoice" (official example; PDFs rely on an installed IFilter)</div></div>
+<div class="row"><span class="codes"><code>content:"my content"</code></span><div class="d">phrase with a space. Quote it</div></div>
+<div class="row"><span class="codes"><code>*.txt content:&lt;abc 123&gt;</code></span><div class="d">content contains abc and 123 (official example)</div></div>
+<div class="row"><span class="codes"><code>utf8content:abc</code></span><div class="d">search UTF-8 file content for text</div></div>
+<div class="row"><span class="codes"><code>utf16content:abc</code></span><div class="d">search UTF-16 file content</div></div>
+<div class="row"><span class="codes"><code>utf16becontent:abc</code></span><div class="d">search UTF-16 big endian content</div></div>
+<div class="row"><span class="codes"><code>ansicontent:abc</code></span><div class="d">search ANSI file content</div></div>
+</div>
+
+<div class="group" id="fn-images">
+<h3>Images</h3>
+<div class="row"><span class="codes"><code>*.jpg width:&gt;1920</code></span><div class="d">width in pixels</div></div>
+<div class="row"><span class="codes"><code>*.jpg height:1080</code></span><div class="d">height in pixels</div></div>
+<div class="row"><span class="codes"><code>*.jpg dimensions:1920x1080</code></span><div class="d">width and height. Syntax is <code>&lt;w&gt;x&lt;h&gt;</code></div></div>
+<div class="row"><span class="codes"><code>*.png bitdepth:24</code></span><div class="d">bits per pixel</div></div>
+<div class="row"><span class="codes"><code>*.jpg orientation:portrait</code></span><div class="d">landscape or portrait</div></div>
+</div>
+
+<div class="group" id="fn-music">
+<h3>Music tags (media metadata)</h3>
+<div class="row"><span class="codes"><code>*.mp3 artist:"Jane Doe"</code></span><div class="d">artist</div></div>
+<div class="row"><span class="codes"><code>*.mp3 album:"My Album"</code></span><div class="d">album</div></div>
+<div class="row"><span class="codes"><code>*.mp3 title:remix</code></span><div class="d">title</div></div>
+<div class="row"><span class="codes"><code>*.mp3 genre:electronic</code></span><div class="d">genre</div></div>
+<div class="row"><span class="codes"><code>*.mp3 track:2..7</code></span><div class="d">track number</div></div>
+<div class="row"><span class="codes"><code>*.mp3 comment:live</code></span><div class="d">comment</div></div>
+</div>
+
+<div class="group" id="fn-folders">
+<h3>Folders</h3>
+<div class="row"><span class="codes"><code>folder:</code></span><div class="d">folders only (modifier)</div></div>
+<div class="row"><span class="codes"><code>empty:</code></span><div class="d">empty folders</div></div>
+<div class="row"><span class="codes"><code>child:*.mp3</code></span><div class="d">folders that contain a child with a matching filename</div></div>
+<div class="row"><span class="codes"><code>folder: !child:*.jpg</code></span><div class="d">folders with no jpg directly inside</div></div>
+<div class="row"><span class="codes"><code>d:\music\ !child:mp3</code></span><div class="d">folders in D:\music that do not have an mp3 file (official example)</div></div>
+<div class="row"><span class="codes"><code>childcount:&gt;100</code></span><div class="d">folders with that many subfolders and files</div></div>
+<div class="row"><span class="codes"><code>childfilecount:10..20</code></span><div class="d">folders with that many files</div></div>
+<div class="row"><span class="codes"><code>childfoldercount:0</code></span><div class="d">folders with that many subfolders</div></div>
+<div class="row"><span class="codes"><code>childfilecount:1 childfoldercount:0</code></span><div class="d">folders holding exactly one file and nothing else <em>(combined from the two functions)</em></div></div>
+</div>
+
+<div class="group" id="fn-dupes">
+<h3>Duplicates</h3>
+<div class="row"><span class="codes"><code>dupe:</code></span><div class="d">duplicated filenames</div></div>
+<div class="row"><span class="codes"><code>sizedupe:</code></span><div class="d">duplicated sizes</div></div>
+<div class="row"><span class="codes"><code>file: sizedupe: size:&gt;1mb</code></span><div class="d">big files that share a size with another file <em>(combined)</em></div></div>
+<div class="row"><span class="codes"><code>dmdupe:</code></span><div class="d">same date modified</div></div>
+<div class="row"><span class="codes"><code>dcdupe:</code></span><div class="d">same date created</div></div>
+<div class="row"><span class="codes"><code>dadupe:</code></span><div class="d">same date accessed</div></div>
+<div class="row"><span class="codes"><code>attribdupe:</code></span><div class="d">same attributes</div></div>
+<div class="row"><span class="codes"><code>namepartdupe:</code></span><div class="d">same name part</div></div>
+<div class="box">
+  <p><strong>Same size is not same content.</strong> 1.4 has no content-hash duplicate search in its help. Two files with the same size and a matching name or date are only likely duplicates.</p>
+</div>
+</div>
+
+<div class="group" id="fn-attrs">
+<h3>Attributes</h3>
+<div class="row"><span class="codes"><code>attributes:h</code><code>attrib:h</code></span><div class="d">hidden files and folders</div></div>
+<div class="row"><span class="codes"><code>!attributes:h</code></span><div class="d">not hidden</div></div>
+<div class="row"><span class="codes"><code>attributes:rash</code></span><div class="d">files with the listed attribute letters</div></div>
+<div class="box">
+  <p><strong>Letters (1.4):</strong> A archive · C compressed · D directory · E encrypted · H hidden · I not content indexed · L reparse point · N normal · O offline · P sparse file · R read only · S system · T temporary · V device.</p>
+</div>
+</div>
+
+<div class="group" id="fn-other">
+<h3>Run history and limits</h3>
+<div class="row"><span class="codes"><code>runcount:&gt;5</code></span><div class="d">files and folders opened from Everything more than 5 times</div></div>
+<div class="row"><span class="codes"><code>dr:today</code></span><div class="d">opened from Everything today</div></div>
+<div class="row"><span class="codes"><code>count:100</code></span><div class="d">limit the number of results to 100</div></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="compare">
+<h2>5. Comparison syntax, sizes and dates</h2>
+
+<div class="group" id="cmp-ops">
+<h3>Comparison syntax (from the 1.4 help)</h3>
+<div class="row"><span class="codes"><code>size:100mb</code></span><div class="d">equal to value</div></div>
+<div class="row"><span class="codes"><code>size:=100mb</code></span><div class="d">equal to value</div></div>
+<div class="row"><span class="codes"><code>size:&lt;100mb</code></span><div class="d">less than</div></div>
+<div class="row"><span class="codes"><code>size:&lt;=100mb</code></span><div class="d">less than or equal</div></div>
+<div class="row"><span class="codes"><code>size:&gt;100mb</code></span><div class="d">greater than</div></div>
+<div class="row"><span class="codes"><code>size:&gt;=100mb</code></span><div class="d">greater than or equal</div></div>
+<div class="row"><span class="codes"><code>size:10mb..50mb</code><code>size:10mb-50mb</code></span><div class="d">in the range from start to end</div></div>
+</div>
+
+<div class="group" id="cmp-size">
+<h3>Sizes</h3>
+<div class="row"><span class="codes"><code>size:&gt;1gb</code></span><div class="d">size syntax is a number with an optional unit: <code>kb</code>, <code>mb</code>, <code>gb</code></div></div>
+<div class="row"><span class="codes"><code>size:empty</code></span><div class="d">empty files</div></div>
+<div class="row"><span class="codes"><code>size:tiny</code></span><div class="d">0 KB &lt; size &lt;= 10 KB</div></div>
+<div class="row"><span class="codes"><code>size:small</code></span><div class="d">10 KB &lt; size &lt;= 100 KB</div></div>
+<div class="row"><span class="codes"><code>size:medium</code></span><div class="d">100 KB &lt; size &lt;= 1 MB</div></div>
+<div class="row"><span class="codes"><code>size:large</code></span><div class="d">1 MB &lt; size &lt;= 16 MB</div></div>
+<div class="row"><span class="codes"><code>size:huge</code></span><div class="d">16 MB &lt; size &lt;= 128 MB</div></div>
+<div class="row"><span class="codes"><code>size:gigantic</code></span><div class="d">size &gt; 128 MB</div></div>
+<div class="row"><span class="codes"><code>size:unknown</code></span><div class="d">size not known</div></div>
+</div>
+
+<div class="group" id="cmp-date">
+<h3>Dates</h3>
+<div class="row"><span class="codes"><code>dm:2026</code></span><div class="d">a year</div></div>
+<div class="row"><span class="codes"><code>dm:2026-07-02</code></span><div class="d">ISO form <code>YYYY[-MM[-DD[Thh[:mm[:ss[.sss]]]]]]</code>. Use this to avoid regional ambiguity</div></div>
+<div class="row"><span class="codes"><code>dm:20260702</code></span><div class="d">compact form <code>YYYYMM[DD[Thh[mm[ss[.sss]]]]]</code></div></div>
+<div class="row"><span class="codes"><code>dm:07/2026</code><code>dm:2026/07</code></span><div class="d">month/year or year/month, depending on your locale settings</div></div>
+<div class="row"><span class="codes"><code>dm:02/07/2026</code></span><div class="d">day/month/year, month/day/year or year/month/day, depending on locale. Prefer ISO</div></div>
+<div class="row"><span class="codes"><code>dm:2025-07-01..2026-06-30</code></span><div class="d">range</div></div>
+<div class="row"><span class="codes"><code>dm:today</code><code>dm:yesterday</code><code>dm:tomorrow</code></span><div class="d">day constants</div></div>
+<div class="row"><span class="codes"><code>dm:thisweek</code><code>dm:lastmonth</code><code>dm:nextyear</code></span><div class="d">pattern: <code>last</code>, <code>past</code>, <code>prev</code>, <code>current</code>, <code>this</code>, <code>coming</code> or <code>next</code> + <code>year</code>, <code>month</code> or <code>week</code></div></div>
+<div class="row"><span class="codes"><code>dm:last7days</code><code>dm:last2weeks</code><code>dm:past3months</code></span><div class="d">pattern: <code>last</code>, <code>past</code>, <code>prev</code>, <code>coming</code> or <code>next</code> + a number + <code>years months weeks days hours minutes mins seconds secs</code></div></div>
+<div class="row"><span class="codes"><code>dm:monday</code><code>dm:fri</code></span><div class="d">weekday names, long and short</div></div>
+<div class="row"><span class="codes"><code>dm:december</code><code>dm:dec</code></span><div class="d">month names, long and short</div></div>
+<div class="row"><span class="codes"><code>dm:unknown</code></span><div class="d">date not known</div></div>
+<div class="box">
+  <p>The sample values (<code>thisweek</code>, <code>last7days</code> and so on) are built from the patterns in the 1.4 help. The online docs also use <code>dm:7days</code>, which the 1.4 help does not list, so I used the <code>last7days</code> form.</p>
+</div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="recipes">
+<h2>6. Recipes</h2>
+<p class="lead">Copy, paste, adjust. Every recipe uses only syntax from the 1.4 help or the official examples.</p>
+
+<div class="group">
+<h3>Find by name and place</h3>
+<div class="row"><span class="codes"><code>\downloads invoice *.pdf</code></span><div class="d">PDFs with "invoice" in a Downloads folder</div></div>
+<div class="row"><span class="codes"><code>*.jpg|*.png !\appdata</code></span><div class="d">jpg or png anywhere except AppData</div></div>
+<div class="row"><span class="codes"><code>"c:\program files\" exe:</code></span><div class="d">programs under Program Files</div></div>
+<div class="row"><span class="codes"><code>wfn:readme.md</code></span><div class="d">files named exactly readme.md (not readme.md.bak)</div></div>
+<div class="row"><span class="codes"><code>endwith:.log</code></span><div class="d">filenames ending in .log</div></div>
+<div class="row"><span class="codes"><code>*.jpg regex:^IMG_\d+</code></span><div class="d">jpg files starting with IMG_ and digits</div></div>
+<div class="row"><span class="codes"><code>infolder:c:\windows</code></span><div class="d">only items directly in C:\Windows</div></div>
+<div class="row"><span class="codes"><code>len:&gt;200</code></span><div class="d">very long filenames</div></div>
+<div class="row"><span class="codes"><code>parents:&gt;10</code></span><div class="d">items nested more than 10 folders deep</div></div>
+</div>
+
+<div class="group">
+<h3>Find by size and age</h3>
+<div class="row"><span class="codes"><code>size:&gt;1gb</code></span><div class="d">bigger than 1 GB</div></div>
+<div class="row"><span class="codes"><code>size:gigantic</code></span><div class="d">bigger than 128 MB</div></div>
+<div class="row"><span class="codes"><code>file: size:10mb..50mb</code></span><div class="d">files between 10 and 50 MB</div></div>
+<div class="row"><span class="codes"><code>dm:today</code></span><div class="d">changed today</div></div>
+<div class="row"><span class="codes"><code>dm:last7days</code></span><div class="d">changed in the last week</div></div>
+<div class="row"><span class="codes"><code>dm:thisweek</code></span><div class="d">changed this week</div></div>
+<div class="row"><span class="codes"><code>dm:2025-07-01..2026-06-30</code></span><div class="d">changed in a financial year</div></div>
+<div class="row"><span class="codes"><code>zip: dm:thisyear</code></span><div class="d">archives changed this year</div></div>
+</div>
+
+<div class="group">
+<h3>Clean up</h3>
+<div class="row"><span class="codes"><code>folder: empty:</code></span><div class="d">empty folders</div></div>
+<div class="row"><span class="codes"><code>dupe:</code></span><div class="d">items sharing a filename</div></div>
+<div class="row"><span class="codes"><code>file: sizedupe: size:&gt;1mb</code></span><div class="d">large files that share a size with another file</div></div>
+<div class="row"><span class="codes"><code>folder: !child:*.jpg</code></span><div class="d">folders without a jpg inside</div></div>
+<div class="row"><span class="codes"><code>attributes:h</code></span><div class="d">hidden files and folders</div></div>
+</div>
+
+<div class="group">
+<h3>Inside files</h3>
+<div class="row"><span class="codes"><code>ext:cpp;h;cs dm:thisyear content:TODO</code></span><div class="d">TODO notes in source touched this year</div></div>
+<div class="row"><span class="codes"><code>*.log dm:today content:error</code></span><div class="d">logs from today that mention "error"</div></div>
+<div class="row"><span class="codes"><code>*.txt content:&lt;abc 123&gt;</code></span><div class="d">text files containing both abc and 123</div></div>
+</div>
+
+<div class="group">
+<h3>Media</h3>
+<div class="row"><span class="codes"><code>*.mp3 artist:"Jane Doe"</code></span><div class="d">tracks by an artist</div></div>
+<div class="row"><span class="codes"><code>*.mp3 album:"My Album" track:1..5</code></span><div class="d">the first five tracks of an album</div></div>
+<div class="row"><span class="codes"><code>*.jpg width:&gt;1920</code></span><div class="d">photos wider than 1920 px</div></div>
+<div class="row"><span class="codes"><code>*.jpg orientation:portrait</code></span><div class="d">portrait photos</div></div>
+<div class="row"><span class="codes"><code>pic: size:large</code></span><div class="d">pictures between 1 and 16 MB</div></div>
+<div class="row"><span class="codes"><code>audio:|video:</code></span><div class="d">all audio and video files</div></div>
+</div>
+
+<div class="group">
+<h3>Combine and branch</h3>
+<div class="row"><span class="codes"><code>&lt;ext:docx | ext:pdf&gt; dm:last30days invoice</code></span><div class="d">grouped OR, so there is no precedence surprise</div></div>
+<div class="row"><span class="codes"><code>case:README</code></span><div class="d">README in capitals only</div></div>
+<div class="row"><span class="codes"><code>c:|d: *.psd</code></span><div class="d">Photoshop files on C: or D:</div></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="not14">
+<h2>Not in the 1.4 help</h2>
+<p class="lead">These are described in the online docs for Everything 1.5 but are not in the 1.4.1 built-in help. They may work on 1.4 or not; I could not verify them, so they are not in the sections above.</p>
+<div class="box flag">
+  <p><strong>Syntax:</strong> <code>**</code> wildcard, <code>!=</code> and <code>==</code> comparisons, <code>size:1kb</code> granularity rules, open-ended <code>..</code> ranges, <code>&amp;vert:</code> <code>&amp;excl:</code> <code>&amp;sp:</code> escapes, <code>image:</code> macro, <code>?modifier:</code> global modifiers, <code>&lt; &gt;</code> after a modifier (<code>case:&lt;a b&gt;</code>).</p>
+</div>
+<div class="box flag">
+  <p><strong>Modifiers:</strong> <code>whole-words:</code> style hyphenated names, <code>prefix:</code>, <code>suffix:</code>, <code>ignore-punctuation:</code>, <code>ignore-whitespace:</code>, <code>each-line:</code>, <code>binary:</code>, <code>hex:</code>, <code>from-disk:</code>, <code>and-precedence:</code>, <code>or-precedence:</code>, <code>no-reorder:</code>.</p>
+</div>
+<div class="box flag">
+  <p><strong>Functions:</strong> <code>length:</code>, <code>sort:</code>, <code>ancestor:</code>, <code>distinct:</code>, <code>dupe:size;sha256</code>, <code>md5:</code>, <code>sha1:</code>, <code>sha256:</code>, <code>crc32:</code>, <code>file-signature:</code>, <code>exists:</code>, <code>sibling:</code>, <code>descendant:</code>, <code>full-path-length:</code>, <code>date-taken:</code>, <code>camera-maker:</code> and most other photo, video and document properties.</p>
+</div>
+<div class="box flag">
+  <p><strong>Path syntax (online docs only):</strong> drive filters like <code>d:</code> and <code>c:|e:</code>, trailing-backslash folders and <code>\downloads</code>-style path terms are described only in the online docs. They are long-standing, but are not in the 1.4 help text, so I could not confirm them against it.</p>
+</div>
+<div class="box flag">
+  <p><strong>Precedence and whole-filename wildcards:</strong> the "OR before AND" rule and "wildcards match the whole filename" come from the online docs, not the 1.4 help text.</p>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="sources">
+<h2>7. Sources</h2>
+<p class="lead">The Everything 1.4.1 built-in Search Syntax help (Help menu) is the main source for functions, modifiers, macros and constants. The official pages below supply the basics and examples that apply to both versions, fetched 2026-11-29. If anything here is out of date, the official docs win.</p>
+<div class="row"><span class="codes"><a href="https://www.voidtools.com/en-us/support/everything/search_syntax">Search Syntax</a></span><div class="d">operators, wildcards, macros (online docs describe 1.5)</div></div>
+<div class="row"><span class="codes"><a href="https://www.voidtools.com/support/everything/searching/">Searching in Everything</a></span><div class="d">simple searches, drives and folders, content searching, regex, examples</div></div>
+<div class="row"><span class="codes"><a href="https://www.voidtools.com/en-us/support/everything/search_functions">Search Functions</a></span><div class="d">functions, date and size syntax (describes 1.5)</div></div>
+<div class="row"><span class="codes"><a href="https://www.voidtools.com/en-us/support/everything/search_modifiers">Search Modifiers</a></span><div class="d">modifiers (describes 1.5)</div></div>
+<p class="lead">This is an unofficial community cheat sheet. Everything is a product of voidtools.</p>
+</section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
