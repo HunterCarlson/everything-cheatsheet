@@ -2,7 +2,7 @@
 
 A searchable, task-organised cheat sheet for the stable [voidtools Everything](https://www.voidtools.com/) 1.4 search syntax. Plain static HTML, CSS and vanilla JS: no npm, no framework, no build step.
 
-**Live site:** `https://<your-github-username>.github.io/everything-cheatsheet/` (after you enable GitHub Pages, see below)
+**Live site:** <https://huntercarlson.github.io/everything-cheatsheet/>
 
 ## Features
 
@@ -66,13 +66,6 @@ Then visit <http://localhost:8000/>.
 | `index.html` | All the content (static, hand-written) |
 | `style.css` | Layout and light/dark theme |
 | `app.js` | Filtering, autocomplete, copy, sidebar |
-
-## Deploy to GitHub Pages
-
-1. Create an empty repository named `everything-cheatsheet` on GitHub (no README, no licence).
-2. Push this folder to it.
-3. In the repository: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/ (root)` → Save**.
-4. Wait a minute or two. The site appears at the URL at the top of this file.
 
 ## Disclaimer
 
